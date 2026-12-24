@@ -1,0 +1,72 @@
+From a68d8fda0d3e286d1be82931537e2de7c689bdb5 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Wed, 23 Dec 2026 23:30:27 +0100
+Subject: [PATCH] Add missing headers for uint8_t and raise_exception()
+
+Newer versions of libstdc++ no longer include <cstdint> by accident, and
+without OpenGL nothing else brings in raise_exception.hpp:
+
+  src/util/pathname.hpp:79:3: error: 'uint64_t' does not name a type
+  src/engine/display/display.cpp:102:7: error: 'raise_exception' was not
+  declared in this scope
+
+Upstream-Status: Inappropriate [no upstream: the next version is a rewrite of these parts]
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ src/engine/display/display.cpp | 1 +
+ src/engine/display/font.hpp    | 1 +
+ src/pingus/collision_map.hpp   | 1 +
+ src/util/pathname.hpp          | 1 +
+ 4 files changed, 4 insertions(+)
+
+diff --git a/src/engine/display/display.cpp b/src/engine/display/display.cpp
+index 31ba040..f9c5beb 100644
+--- a/src/engine/display/display.cpp
++++ b/src/engine/display/display.cpp
+@@ -28,6 +28,7 @@
+ #include "engine/display/delta/delta_framebuffer.hpp"
+ #include "engine/display/null_framebuffer.hpp"
+ #include "util/log.hpp"
++#include "util/raise_exception.hpp"
+ 
+ std::unique_ptr<Framebuffer> Display::s_framebuffer;
+ 
+diff --git a/src/engine/display/font.hpp b/src/engine/display/font.hpp
+index 4ac075f..5b10db8 100644
+--- a/src/engine/display/font.hpp
++++ b/src/engine/display/font.hpp
+@@ -17,6 +17,7 @@
+ #ifndef HEADER_PINGUS_ENGINE_DISPLAY_FONT_HPP
+ #define HEADER_PINGUS_ENGINE_DISPLAY_FONT_HPP
+ 
++#include <cstdint>
+ #include <memory>
+ 
+ #include "math/rect.hpp"
+diff --git a/src/pingus/collision_map.hpp b/src/pingus/collision_map.hpp
+index 904bcda..1072f78 100644
+--- a/src/pingus/collision_map.hpp
++++ b/src/pingus/collision_map.hpp
+@@ -17,6 +17,7 @@
+ #ifndef HEADER_PINGUS_PINGUS_COLLISION_MAP_HPP
+ #define HEADER_PINGUS_PINGUS_COLLISION_MAP_HPP
+ 
++#include <cstdint>
+ #include <memory>
+ 
+ #include "engine/display/sprite.hpp"
+diff --git a/src/util/pathname.hpp b/src/util/pathname.hpp
+index c30df0a..0983056 100644
+--- a/src/util/pathname.hpp
++++ b/src/util/pathname.hpp
+@@ -17,6 +17,7 @@
+ #ifndef HEADER_PINGUS_UTIL_PATHNAME_HPP
+ #define HEADER_PINGUS_UTIL_PATHNAME_HPP
+ 
++#include <cstdint>
+ #include <string>
+ #include <vector>
+ 
+-- 
+2.56.1
+

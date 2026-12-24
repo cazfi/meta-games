@@ -1,5 +1,6 @@
 Use pkg-config instead of sdl-config to find sdl
 
+Upstream-Status: Inappropriate [oe-specific: sdl-config is not used in OpenEmbedded]
 Signed-off-by: Marko Lindqvist <cazfi74@gmail.com>
 diff -Nurd pingus-0.7.6/SConscript pingus-0.7.6/SConscript
 --- pingus-0.7.6/SConscript	2011-12-24 23:46:47.000000000 +0200
