@@ -1,0 +1,48 @@
+From 6271edececef2a3720e5a5b4e245407cf909f034 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Philipp=20R=C3=B6sner?= <rndxelement@protonmail.com>
+Date: Sun, 17 May 2026 14:36:57 +0200
+Subject: [PATCH] Make short_lang_prefix non-const
+
+- Glibc-2.43 does not allow assigning
+  to const char pointer anymore, requiring to make
+  short_lang_prefix non-const
+- See: https://bugs.gentoo.org/969855
+
+Upstream-Status: Backport [https://sourceforge.net/p/tuxpaint/tuxpaint/ci/6271edececef2a3720e5a5b4e245407cf909f034/]
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ src/i18n.c       | 3 ++-
+ src/i18n.h       | 3 ++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/i18n.c b/src/i18n.c
+index e38d102..2565b60 100644
+--- a/src/i18n.c
++++ b/src/i18n.c
+@@ -257,7 +257,8 @@ static int lang_use_right_to_left[] = {
+ 
+ int need_own_font;
+ int need_right_to_left;
+-const char *lang_prefix, *short_lang_prefix;
++const char *lang_prefix;
++char *short_lang_prefix;
+ 
+ w_langs wished_langs[255];
+ 
+diff --git a/src/i18n.h b/src/i18n.h
+index 2f9e9c1..5f97510 100644
+--- a/src/i18n.h
++++ b/src/i18n.h
+@@ -185,7 +185,8 @@ typedef struct language_to_locale_struct
+ extern const char *lang_prefixes[NUM_LANGS];
+ extern int need_own_font;
+ extern int need_right_to_left;  // Right-justify
+-extern const char *lang_prefix, *short_lang_prefix;
++extern const char *lang_prefix;
++extern char *short_lang_prefix;
+ 
+ typedef struct w_langs
+ {
+-- 
+2.56.1
+
