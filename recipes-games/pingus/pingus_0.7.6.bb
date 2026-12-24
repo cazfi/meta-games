@@ -1,44 +1,53 @@
-DESCRIPTION = "Pingus is a free Lemmings clone."
-DEPENDS = "virtual/libiconv boost libpng libglu libsdl-mixer libsdl-image"
+SUMMARY = "Free Lemmings clone with penguins"
+DESCRIPTION = "Puzzle game: guide a horde of penguins through levels by giving \
+them jobs such as digging, building bridges and climbing. Played with the mouse."
+HOMEPAGE = "https://pingus.gitlab.io/"
+SECTION = "games"
 LICENSE = "GPL-3.0-or-later"
 LIC_FILES_CHKSUM = "file://COPYING;md5=d32239bcb673463ab874e80d47fae504"
-HOMEPAGE = "https://pingus.gitlab.io/"
 
-RDEPENDS:${PN} += "libmikmod bash"
-
-inherit scons pkgconfig python3native
+DEPENDS = "boost libpng libsdl libsdl-image libsdl-mixer virtual/libiconv"
 
 SRC_URI = "\
-    git://github.com/Pingus/pingus.git;branch=master;protocol=https \
+    git://github.com/Pingus/pingus.git;protocol=https;nobranch=1;tag=v${PV} \
     file://0001-Add-missing-header-for-std-function-and-std-bind.patch \
     file://0002-Fix-build-with-boost-1.69.0.patch \
     file://0003-SConscript-Fix-for-python3.patch \
+    file://0004-Add-missing-headers-for-uint8_t-and-raise_exception.patch \
     file://version.patch \
     file://sdl_pkgconfig.patch \
     file://pingus.desktop \
+    file://pingus.in \
     file://pingus.png \
+    file://run-ptest \
 "
 SRCREV = "a147274b76509ae543db2286a8710afe2d426666"
-S = "${WORKDIR}/git"
 
-EXTRA_OESCONS = "CC='${CC} -fPIC' CXX='${CXX} -fPIC' LINKFLAGS='${LDFLAGS}'"
-CLEANBROKEN = "1"
+inherit pkgconfig ptest scons
+
+# SConscript takes a flags variable as one single argument, a command it splits
+EXTRA_OESCONS = "\
+    CC='${CC} ${CFLAGS}' \
+    CXX='${CXX} ${CXXFLAGS}' \
+    CXXFLAGS='' \
+    LINKFLAGS='${LDFLAGS}' \
+    with_opengl=False \
+"
+CLEANBROKEN = True
 
 do_install() {
-	install -d ${D}${bindir}
-	install -d ${D}${datadir}/pingus
-	install -d ${D}${datadir}/pixmaps
-	install -d ${D}${datadir}/applications
-	install -m 0644 ${WORKDIR}/pingus.png ${D}${datadir}/pixmaps
-	cp -dR ${S}/data ${D}/${datadir}/pingus
-	rm ${D}/${datadir}/pingus/data/po/*.sh
-	rm ${D}/${datadir}/pingus/data/po/*.guile
-	rm ${D}/${datadir}/pingus/data/po/*.pot
-	install -m 0644 ${WORKDIR}/pingus.desktop ${D}${datadir}/applications
-	install -m 0755 ${S}/build/pingus ${D}${bindir}/pingus
+    install -Dm 0755 ${S}/build/pingus ${D}${bindir}/pingus.bin
+    install -m 0755 ${UNPACKDIR}/pingus.in ${D}${bindir}/pingus
+    sed -i -e 's:@BINDIR@:${bindir}:' -e 's:@DATADIR@:${datadir}:' ${D}${bindir}/pingus
+    install -d ${D}${datadir}/pingus
+    cp -R --no-dereference --preserve=mode,links ${S}/data/. ${D}${datadir}/pingus/
+    rm -f ${D}${datadir}/pingus/po/*.sh ${D}${datadir}/pingus/po/*.guile ${D}${datadir}/pingus/po/*.pot
+    install -Dm 0644 ${S}/doc/man/pingus.6 ${D}${mandir}/man6/pingus.6
+    install -Dm 0644 ${UNPACKDIR}/pingus.desktop ${D}${datadir}/applications/pingus.desktop
+    install -Dm 0644 ${UNPACKDIR}/pingus.png ${D}${datadir}/pixmaps/pingus.png
 }
 
-FILES:${PN} += "${datadir}"
-
-SRC_URI[md5sum] = "8f366e7ba76c9f3525888efe8b04b1ad"
-SRC_URI[sha256sum] = "c4cd89e1d350d2472f32de5f6266ac9f3658a3620eace3f79efac45db4323b65"
+# libsdl-mixer loads it for the music (tracker modules)
+RDEPENDS:${PN} += "libmikmod"
+# Xvfb is only there with PACKAGECONFIG:append:pn-xserver-xorg = " xvfb"
+RDEPENDS:${PN}-ptest += "coreutils xserver-xorg-xvfb"

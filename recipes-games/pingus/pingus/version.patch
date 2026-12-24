@@ -1,4 +1,5 @@
-Upstream Status: Backport: Backported from 1382bfc441147f60bc5bd0f56a9888cfad488be2
+Upstream-Status: Backport [https://github.com/Pingus/pingus/commit/1382bfc441147f60bc5bd0f56a9888cfad488be2]
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
 (Applied C++11 patch from Kasper Laudrup <laudrup@stacktrace.dk>)
 ---
 Index: pingus-0.7.6/src/pingus/screens/pingus_menu.cpp
