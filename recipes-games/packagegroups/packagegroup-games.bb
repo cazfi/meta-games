@@ -19,7 +19,7 @@ maelstrom \
 packagegroup-games-pinball \
 pingus \
 scummvm \
-supertux \
+supertux2 \
 supertuxkart \
 wesnoth \
 "

@@ -1,0 +1,31 @@
+#!/bin/sh
+# The unit tests of SuperTux, then a level on a virtual screen
+HOME=$(mktemp -d)
+export HOME DISPLAY=:9 ALSOFT_DRIVERS=null
+
+Xvfb :9 -noreset -screen 0 1024x768x24 > /dev/null 2>&1 &
+xvfb=$!
+trap 'kill $xvfb; rm -rf "$HOME"' EXIT
+i=0
+while [ ! -e /tmp/.X11-unix/X9 ] && [ $i -lt 10 ]; do sleep 1; i=$((i + 1)); done
+
+check() {
+    name=$1
+    shift
+    if "$@"; then echo "PASS: $name"; else echo "FAIL: $name"; fi
+}
+
+# Runs until the time is over. Killed (137) if it asks before it quits, as Tux Paint does.
+runs() {
+    timeout -k 3 "$@" > "$HOME/log" 2>&1
+    code=$?
+    [ $code -eq 124 ] || [ $code -eq 137 ] && return 0
+    cat "$HOME/log"
+    return 1
+}
+
+for t in MD5Test AATriangleTest CollisionTest; do
+    check $t ./$t
+done
+check "play a level" runs 20 supertux2 --renderer sdl \
+    /usr/share/games/supertux2/levels/world1/welcome_antarctica.stl
