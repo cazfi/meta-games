@@ -1,0 +1,39 @@
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Thu, 24 Dec 2026 10:30:00 +0100
+Subject: [PATCH] Include curl.h only when networking is enabled
+
+With ENABLE_NETWORKING=OFF the build does not look for libcurl, but
+file_system.cpp still includes its header:
+
+  src/util/file_system.cpp:42:10: fatal error: curl/curl.h: No such file
+  or directory
+
+The code that uses it is already inside of HAVE_CURL. Include config.h, so
+that this is known at the top of the file.
+
+Upstream-Status: Submitted [https://github.com/SuperTux/supertux/pull/3989]
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ src/util/file_system.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+--- a/src/util/file_system.cpp
++++ b/src/util/file_system.cpp
+@@ -17,6 +17,8 @@
+ #include "util/file_system.hpp"
+ #include "supertux/globals.hpp"
+ 
++#include <config.h>
++
+ #include <physfs.h>
+ #include <filesystem>
+ #include <iostream>
+@@ -38,7 +40,7 @@
+ #ifdef __EMSCRIPTEN__
+ #include <emscripten.h>
+ #include <emscripten/html5.h>
+-#else
++#elif defined(HAVE_CURL)
+ #include <curl/curl.h>
+ #endif
+ 
