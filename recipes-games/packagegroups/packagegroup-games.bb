@@ -21,6 +21,7 @@ pingus \
 scummvm \
 supertux2 \
 supertuxkart \
+tuxpaint \
 wesnoth \
 "
 
