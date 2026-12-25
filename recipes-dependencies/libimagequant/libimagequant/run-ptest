@@ -1,0 +1,3 @@
+#!/bin/sh
+# The test stops at the first assert that fails
+./c_test || echo "FAIL: c_test"
