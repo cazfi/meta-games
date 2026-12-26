@@ -1,0 +1,1 @@
+FREECIV += "freeciv-qt"

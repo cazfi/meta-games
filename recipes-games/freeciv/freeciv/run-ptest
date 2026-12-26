@@ -1,0 +1,38 @@
+#!/bin/sh
+# Load every ruleset, as tests/rulesets_not_broken.sh of freeciv does. Then let computer
+# players play some turns, and start each client that is installed.
+dir=$(cd "$(dirname "$0")" && pwd)
+HOME=$(mktemp -d)
+export HOME
+trap 'rm -rf "$HOME"' EXIT
+cd "$HOME" || exit 1
+
+check() {
+    name=$1
+    shift
+    if "$@" > log 2>&1; then echo "PASS: $name"; else cat log; echo "FAIL: $name"; fi
+}
+
+ruleset() {
+    echo "lua unsafe-file $dir/ruleset_is.lua" |
+        EXPECTED_RULESET=$1 timeout 60 freeciv-server -F --Announce none --ruleset "$1"
+}
+
+game() {
+    printf '%s\n' 'set aifill 3' 'set minplayers 0' 'set timeout -1' 'set endturn 10' \
+        'set savename test' 'set saveturns 1' start > game.serv
+    # It does not look in the current folder, and waits for a terminal without /dev/null
+    timeout 120 freeciv-server -F --Announce none --exit-on-end \
+        --read "$HOME/game.serv" < /dev/null &&
+        [ -e "$(echo test-T0010-*)" ]
+}
+
+while read -r name; do
+    check "ruleset $name" ruleset "$name"
+done < "$dir/ruleset_list_dist.txt"
+
+check "computer players play 10 turns" game
+
+for client in /usr/bin/freeciv-gtk* /usr/bin/freeciv-sdl2 /usr/bin/freeciv-qt; do
+    if [ -e "$client" ]; then check "${client##*/} starts" "$client" --version; fi
+done

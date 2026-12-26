@@ -1,11 +1,12 @@
 
-require freeciv-qt6.inc
+require freeciv.inc
 
 DEPENDS += "lua"
 
 SRC_URI += "\
 ${SOURCEFORGE_MIRROR}/freeciv/freeciv-${PV}.tar.xz \
 file://allow-root-S3_2.patch \
+file://run-ptest \
 "
 
 OEQA_BUILDPATHS_SKIP = "/home/cazfi"

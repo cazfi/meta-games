@@ -21,6 +21,12 @@ URI: git://git.openembedded.org/meta-openembedded
 branch: master
 revision: HEAD
 
+Optional, for the Qt client of Freeciv:
+
+URI: https://code.qt.io/yocto/meta-qt6.git
+branch: dev
+revision: HEAD
+
 Contributing
 ============
 
