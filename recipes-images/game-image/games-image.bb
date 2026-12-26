@@ -17,7 +17,6 @@ FREECIV = "\
  freeciv-server \
  freeciv-gtk3.22 \
  freeciv-sdl2 \
- freeciv-qt \
 "
 
 # Left out:

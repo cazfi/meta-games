@@ -11,14 +11,15 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=b234ee4d69f5fce4486a80fdaf4a4263"
 
 SECTION = "games"
 
-FREECIV_GUI = "gtk3.22,gtk4,qt,sdl2"
+# The Qt client is in dynamic-recipes/meta-qt6
+FREECIV_GUI = "gtk3.22,gtk4,sdl2"
 
-DEPENDS = "readline bzip2 curl xz zstd libsdl2-mixer gtk+3 gtk4 qtbase virtual/gettext qttools-native libsdl2-image libsdl2-ttf libsdl2-gfx freetype"
+DEPENDS = "readline bzip2 curl xz zstd libsdl2-mixer gtk+3 gtk4 virtual/gettext libsdl2-image libsdl2-ttf libsdl2-gfx freetype"
 
 S = "${UNPACKDIR}/freeciv-${PV}"
 B = "${WORKDIR}/build-${PV}"
 
-inherit autotools pkgconfig gettext
+inherit autotools pkgconfig gettext ptest
 
 EXTRA_OECONF = "\
 ac_cv_working_gettimeofday=yes \
@@ -39,7 +40,7 @@ EXTRANATIVEPATH = "\
 acpaths = "-I ${S}/m4 -I ${S}/dependencies/m4"
 
 PACKAGES =+ "${PN}-common ${PN}-server ${PN}-client-common \
-${PN}-gtk3.22 ${PN}-gtk4 ${PN}-qt ${PN}-sdl2"
+${PN}-gtk3.22 ${PN}-gtk4 ${PN}-sdl2"
 
 do_install:append() {
         rm -Rf ${D}/${datadir}/appdata
@@ -100,16 +101,15 @@ ${bindir}/freeciv-gtk4 \
 ${datadir}/freeciv/themes/gtk4 \
 "
 
-RDEPENDS:${PN}-qt = "freeciv-common freeciv-client-common qtbase-plugins"
-RPROVIDES:${PN}-qt = "freeciv-client"
-FILES:${PN}-qt = "\
-${bindir}/freeciv-qt \
-${datadir}/freeciv/themes/gui-qt \
-"
-
 RDEPENDS:${PN}-sdl2 = "freeciv-common freeciv-client-common"
 RPROVIDES:${PN}-sdl2 = "freeciv-client"
 FILES:${PN}-sdl2 = "\
 ${bindir}/freeciv-sdl2 \
 ${datadir}/freeciv/themes/gui-sdl2 \
 "
+
+do_install_ptest() {
+        install -m 0644 ${S}/tests/rs_test_res/ruleset_is.lua ${S}/tests/rs_test_res/ruleset_list_dist.txt ${D}${PTEST_PATH}/
+}
+
+RDEPENDS:${PN}-ptest += "freeciv-gtk3.22 freeciv-gtk4 freeciv-sdl2"
