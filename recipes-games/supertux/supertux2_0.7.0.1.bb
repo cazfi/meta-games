@@ -1,7 +1,6 @@
 SUMMARY = "Classic 2D jump'n run sidescroller game"
 DESCRIPTION = "Jump and run through the Arctic with Tux, in a style similar to the \
-original Super Mario games. The on-screen buttons can be used with a touchscreen \
-or a mouse."
+original Super Mario games."
 HOMEPAGE = "https://www.supertux.org/"
 SECTION = "games"
 LICENSE = "GPL-3.0-only"
@@ -14,7 +13,6 @@ DEPENDS = "\
 
 SRC_URI = "\
     https://github.com/SuperTux/supertux/releases/download/v${PV}/SuperTux-v${PV}-Source.tar.gz \
-    file://0001-Add-option-mobile-controls-to-play-with-the-mouse-on.patch \
     file://0002-Include-curl.h-only-when-networking-is-enabled.patch \
     file://run-ptest \
 "

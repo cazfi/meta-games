@@ -11,7 +11,7 @@ file_system.cpp still includes its header:
 The code that uses it is already inside of HAVE_CURL. Include config.h, so
 that this is known at the top of the file.
 
-Upstream-Status: Submitted [https://github.com/SuperTux/supertux/pull/3989]
+Upstream-Status: Denied [https://github.com/SuperTux/supertux/pull/3989: closed because of AI, the fix itself was not discussed]
 Signed-off-by: Thomas Roos <thomas@roosesweb.de>
 ---
  src/util/file_system.cpp | 4 +++-
