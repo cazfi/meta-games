@@ -1,0 +1,13 @@
+#!/bin/sh
+# Computer players drive one lap, without graphics
+HOME=$(mktemp -d)
+export HOME
+trap 'rm -rf "$HOME"' EXIT
+
+if supertuxkart --no-graphics --profile-laps=1 --track=lighthouse --numkarts=3 > "$HOME/log" 2>&1 &&
+    grep -rqi "number of frames" "$HOME"; then
+    echo "PASS: drive a race"
+else
+    cat "$HOME/log"
+    echo "FAIL: drive a race"
+fi

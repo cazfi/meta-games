@@ -12,9 +12,11 @@ RDEPENDS:${PN} += "\
 astromenace \
 atanks \
 chromium-bsu \
+commander-genius \
 etr \
 freeciv \
 gnome-games \
+ltris2 \
 maelstrom \
 packagegroup-games-pinball \
 pingus \
